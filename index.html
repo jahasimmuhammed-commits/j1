@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS Home System</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #070b12;
+  color: #65d9ff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.panel {
+  width: 90%;
+  max-width: 430px;
+  padding: 35px 22px;
+  border: 1px solid #164c67;
+  border-radius: 22px;
+  background: #0b1420;
+  box-shadow: 0 0 35px #062d45;
+}
+
+h1 {
+  letter-spacing: 9px;
+  font-size: 32px;
+}
+
+.orb {
+  width: 125px;
+  height: 125px;
+  margin: 30px auto;
+  border: 2px solid #65d9ff;
+  border-radius: 50%;
+  box-shadow: 0 0 25px #1688b5,
+              inset 0 0 25px #1688b5;
+  display: grid;
+  place-items: center;
+  font-size: 42px;
+}
+
+p { color: #a8bdcc; }
+
+#status {
+  letter-spacing: 3px;
+  color: #65d9ff;
+  margin: 25px 0;
+}
+
+select, button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 12px;
+  border-radius: 10px;
+  border: 1px solid #65d9ff;
+  background: #102a3b;
+  color: #65d9ff;
+  font-size: 16px;
+}
+
+button {
+  background: #0c405b;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+<div class="panel">
+  <h1>J.A.R.V.I.S.</h1>
+  <p>HOME AUTOMATION SYSTEM</p>
+
+  <div class="orb">◉</div>
+
+  <div id="status">SYSTEM STANDBY</div>
+
+  <select id="voiceSelect">
+    <option value="">Default voice</option>
+  </select>
+
+  <button onclick="welcome()">TEST WELCOME MESSAGE</button>
+</div>
+
+<script>
+const voiceSelect = document.getElementById("voiceSelect");
+const statusText = document.getElementById("status");
+
+function loadVoices() {
+  const voices = speechSynthesis.getVoices();
+  voiceSelect.innerHTML = "";
+
+  voices.forEach((voice, index) => {
+    const option = document.createElement("option");
+    option.value = index;
+    option.textContent = voice.name + " (" + voice.lang + ")";
+    voiceSelect.appendChild(option);
+  });
+}
+
+function welcome() {
+  if (!("speechSynthesis" in window)) {
+    statusText.textContent = "VOICE NOT SUPPORTED";
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(
+    "Welcome back, sir. All systems are online. Your home is ready."
+  );
+
+  const voices = speechSynthesis.getVoices();
+  const selected = voiceSelect.value;
+
+  if (selected !== "" && voices[selected]) {
+    speech.voice = voices[selected];
+  }
+
+  speech.rate = 0.88;
+  speech.pitch = 0.75;
+  speech.volume = 1;
+
+  speech.onstart = () => {
+    statusText.textContent = "JARVIS ONLINE";
+  };
+
+  speech.onend = () => {
+    statusText.textContent = "SYSTEM STANDBY";
+  };
+
+  speech.onerror = () => {
+    statusText.textContent = "VOICE ERROR";
+  };
+
+  speechSynthesis.speak(speech);
+}
+
+if ("speechSynthesis" in window) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+</script>
+</body>
+</html>
